@@ -433,7 +433,7 @@ html,body{overscroll-behavior:none;overscroll-behavior-y:none}
 /* =========================================================
    RIFAS PRESTAYA  ·  v1.0
    ========================================================= */
-const VERSION = 'v4.2';
+const VERSION = 'v4.4';
 const DEFAULT_WA = '573162685282';
 const KEY = 'rifasPY_data_v1';
 const KEY_CFG = 'rifasPY_cfg_v1';
@@ -1265,41 +1265,41 @@ async function dibujarBoleta(r, keys){
   const T = (txt, font, yy, opt = {}) => ops.push({ t: 'txt', txt, font, y: yy, ...opt });
   const dash = yy => ops.push({ t: 'dash', y: yy });
   // título
-  const tz = ajusta(titulo, s => MONO(700, s), 98, ancho, 40);
+  const tz = ajusta(titulo, s => MONO(700, s), 82, ancho, 36);
   const tl = envolver(titulo, MONO(700, tz), ancho);
-  y = 62; tl.slice(0, 2).forEach(l => { y += tz * 1.1; T(l, MONO(700, tz), y, { mono: 1 }); });
-  y += 110; dash(y);
+  y = 30; tl.slice(0, 2).forEach(l => { y += tz * 1.05; T(l, MONO(700, tz), y, { mono: 1 }); });
+  y += 44; dash(y);
   // número(s)
-  y += 100; T(n > 1 ? 'SUS NÚMEROS' : 'SU NÚMERO', SERIF(700, 52), y, {});
+  y += 62; T(n > 1 ? 'SUS NÚMEROS' : 'SU NÚMERO', SERIF(700, 42), y, {});
   const filas = []; for (let i = 0; i < n; i += 3) filas.push(ks.slice(i, i + 3).join(' · '));
-  const nz = Math.min(...filas.map(f => ajusta(f, SERIF_X, n === 1 ? 168 : 124, ancho, 60)));
-  filas.forEach(f => { y += nz * 0.92; T(f, SERIF(800, nz), y); });
+  const nz = Math.min(...filas.map(f => ajusta(f, SERIF_X, n === 1 ? 142 : 104, ancho, 50)));
+  filas.forEach(f => { y += nz * 0.86; T(f, SERIF(800, nz), y); });
   // premio
-  y += 128; T('PREMIO:', MONO(700, 92), y, { mono: 1 });
+  y += 86; T('PREMIO:', MONO(700, 74), y, { mono: 1 });
   if (pr.texto){
-    let pz = 100, L2 = envolver(pr.big, SERIF(800, pz), ancho, false);
+    let pz = 84, L2 = envolver(pr.big, SERIF(800, pz), ancho, false);
     while ((L2.length > 2) && pz > 50){ pz -= 2; L2 = envolver(pr.big, SERIF(800, pz), ancho, false); }
     L2.slice(0, 2).forEach(l => { y += pz * 1.02; T(l, SERIF(800, pz), y); });
   } else {
-    const bz = ajusta(pr.big, SERIF_X, 116, ancho, 60);
-    y += bz * 0.98; T(pr.big, SERIF(800, bz), y);
-    if (pr.sub){ balanceado(pr.sub, MONO(500, 48), ancho * .9).slice(0, 3).forEach((l, i) => { y += i ? 52 : 62; T(l, MONO(500, 48), y, { mono: 1 }); }); }
+    const bz = ajusta(pr.big, SERIF_X, 98, ancho, 50);
+    y += bz * 0.92; T(pr.big, SERIF(800, bz), y);
+    if (pr.sub){ balanceado(pr.sub, MONO(500, 40), ancho * .9).slice(0, 3).forEach((l, i) => { y += i ? 41 : 46; T(l, MONO(500, 40), y, { mono: 1 }); }); }
   }
-  y += 58; dash(y);
+  y += 34; dash(y);
   // campos
-  y += 16;
+  y += 6;
   campos.forEach(([k, val]) => {
     const txt = `${k}: ${val}`;
-    envolver(txt, MONO(500, 49), ancho).forEach(l => { y += 54; T(l, MONO(500, 49), y, { mono: 1, left: 1 }); });
+    envolver(txt, MONO(500, 42), ancho).forEach(l => { y += 43; T(l, MONO(500, 42), y, { mono: 1, left: 1 }); });
   });
-  extras.forEach(e => envolver(e, MONO(500, 49), ancho).forEach(l => { y += 54; T(l, MONO(500, 49), y, { mono: 1, left: 1 }); }));
-  y += 46; dash(y);
+  extras.forEach(e => envolver(e, MONO(500, 42), ancho).forEach(l => { y += 43; T(l, MONO(500, 42), y, { mono: 1, left: 1 }); }));
+  y += 28; dash(y);
   // aviso legal
-  y += 10;
-  balanceado(legal, MONO(500, 46), ancho * .98).concat(['APLICAN CONDICIONES.']).forEach(l => { y += 52; T(l, MONO(500, 46), y, { mono: 1 }); });
+  y += 2;
+  balanceado(legal, MONO(500, 39), ancho * .98).concat(['APLICAN CONDICIONES.']).forEach(l => { y += 40; T(l, MONO(500, 39), y, { mono: 1 }); });
   // pie y código de barras
-  y += 82; T(pie, MONO(700, 54), y, { mono: 1 });
-  y += 44; const bcY = y, bcH = 98; y += bcH + 46;
+  y += 54; T(pie, MONO(700, 44), y, { mono: 1 });
+  y += 24; const bcY = y, bcH = 66; y += bcH + 26;
   const H = Math.round(y);
 
   // ---------- dibujo ----------
