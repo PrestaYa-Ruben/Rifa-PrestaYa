@@ -434,7 +434,7 @@ html,body{overscroll-behavior:none;overscroll-behavior-y:none}
 /* =========================================================
    RIFAS PRESTAYA  ·  v1.0
    ========================================================= */
-const VERSION = 'v5.0';
+const VERSION = 'v5.2';
 const DEFAULT_WA = '573162685282';
 const KEY = 'rifasPY_data_v1';
 const KEY_CFG = 'rifasPY_cfg_v1';
@@ -1196,7 +1196,7 @@ async function dibujarBoleta(r, keys){
   try{ await Promise.all(['500 40px "IBM Plex Mono"', '600 40px "IBM Plex Mono"', '700 40px "IBM Plex Mono"', '600 40px "Source Serif 4"', '700 40px "Source Serif 4"', '800 40px "Source Serif 4"'].map(f => document.fonts.load(f))); }catch(e){}
   const MONO = (w, s) => `${w} ${s}px "IBM Plex Mono", "Courier New", monospace`, SERIF = (w, s) => `${w} ${s}px "Source Serif 4", Georgia, "Times New Roman", serif`;
   const CX = 0.86;                    // letra monoespaciada condensada como en una impresora térmica
-  const INK = 'rgba(16,16,16,.93)', W = 960, M = 50, ancho = W - 2 * M, cx = W / 2, SC = 1.6, INK_SUAVE = 'rgba(16,16,16,.52)';
+  const INK = 'rgba(16,16,16,.93)', W = 960, M = 50, ancho = W - 2 * M, cx = W / 2, SC = 1.6, INK_SUAVE = 'rgba(16,16,16,.52)', PILL = '#13306d';
   const mc = document.createElement('canvas').getContext('2d');
   const TRK = -0.045;                 // letras más juntas, como en la impresión térmica
   const setF = (ctx, font, mono) => { ctx.font = font; try{ ctx.letterSpacing = mono ? (TRK * parseFloat(font.match(/(\d+(?:\.\d+)?)px/)[1])).toFixed(2) + 'px' : '0px'; }catch(e){} };
@@ -1241,7 +1241,7 @@ async function dibujarBoleta(r, keys){
   const nz = Math.min(...filas.map(f => ajusta(f, SERIF_N, n === 1 ? 142 : 104, ancho, 50)));
   filas.forEach(f => { y += nz * 0.86; T(f, SERIF(600, nz), y); });
   // premio
-  y += 108; T('PREMIO:', MONO(700, 74), y, { mono: 1 });
+  y += 97; T('PREMIO:', MONO(700, 44), y, { mono: 1, pill: 1 }); y += 12;
   if (pr.texto){
     let pz = 64, L2 = envolver(pr.big, SERIF(800, pz), ancho, false);
     while ((L2.length > 2) && pz > 38){ pz -= 2; L2 = envolver(pr.big, SERIF(800, pz), ancho, false); }
@@ -1285,6 +1285,13 @@ async function dibujarBoleta(r, keys){
         const et = o.txt.slice(0, o.lab), x0 = M / CX;
         x.fillStyle = INK_SUAVE; x.fillText(et, x0, o.y);
         x.fillStyle = INK; x.fillText(o.txt.slice(o.lab), x0 + x.measureText(et).width, o.y);
+      } else if (o.pill){   // cápsula de color detrás de PREMIO
+        x.restore(); setF(x, o.font, 1);
+        const tw = x.measureText(o.txt).width * CX, ph = 66, pwd = tw + 64, top = o.y - 49;
+        x.fillStyle = PILL; x.beginPath();
+        if (x.roundRect) x.roundRect(cx - pwd / 2, top, pwd, ph, ph / 2); else x.rect(cx - pwd / 2, top, pwd, ph);
+        x.fill();
+        x.save(); x.scale(CX, 1); x.textAlign = 'center'; x.fillStyle = '#ffffff'; x.fillText(o.txt, cx / CX, o.y);
       } else { if (o.suave) x.fillStyle = INK_SUAVE; x.fillText(o.txt, (o.left ? M : cx) / CX, o.y); }
       x.restore();
     } else { x.textAlign = 'center'; x.fillText(o.txt, cx, o.y); }
