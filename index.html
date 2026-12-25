@@ -16,6 +16,11 @@
 <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/ibm-plex-mono-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/ibm-plex-mono-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Source Serif 4';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/source-serif-4-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Source Serif 4';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/source-serif-4-latin-800-normal.woff2) format('woff2')}
 @font-face{font-family:'Allura';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/allura-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/inter-latin-500-normal.woff2) format('woff2')}
@@ -428,7 +433,7 @@ html,body{overscroll-behavior:none;overscroll-behavior-y:none}
 /* =========================================================
    RIFAS PRESTAYA  ·  v1.0
    ========================================================= */
-const VERSION = 'v4.0';
+const VERSION = 'v4.2';
 const DEFAULT_WA = '573162685282';
 const KEY = 'rifasPY_data_v1';
 const KEY_CFG = 'rifasPY_cfg_v1';
@@ -487,7 +492,8 @@ function bitsetDecode(b64, size){
    ADMIN
    ========================================================= */
 let DB = ls.get(KEY, { rifas: [] });
-let CFG = ls.get(KEY_CFG, { wa: DEFAULT_WA, org: 'PrestaYa' });
+let CFG = ls.get(KEY_CFG, { wa: DEFAULT_WA, org: 'PrestaYa', ciudad: 'Zarzal' });
+if (CFG.ciudad === undefined){ CFG.ciudad = 'Zarzal'; }
 const save = () => ls.set(KEY, DB);
 const saveCfg = () => ls.set(KEY_CFG, CFG);
 const total = r => Math.pow(10, r.cifras);
@@ -1163,117 +1169,166 @@ function fechaLarga(f){
   const m = ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO', 'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE'][d.getMonth()];
   return `${String(d.getDate()).padStart(2, '0')} DE ${m}`;
 }
-/* ===== Boleta de rifa v3.2: vertical, una sola imagen con todos los números del turno ===== */
-async function dibujarBoleta(r, keys){
-  let ks = keys;
-  await Promise.all(['500 30px Montserrat','600 30px Montserrat','700 30px Montserrat','800 30px Montserrat','80px Allura'].map(f=>document.fonts.load(f)));
-  ks=[].concat(ks).sort(); const n=ks.length;
-  const v0 = r.nums[ks[0]];
-  const pagN = ks.filter(k => r.nums[k].e === 'p').length;
-  const v = { n: v0.n, t: v0.t, e: pagN === n ? 'p' : pagN === 0 ? 'r' : 'x' };
-  const SC = 2; // resolución doble para que el texto se vea nítido
-  const M=(w,s)=>`${w} ${s}px Montserrat, Arial, sans-serif`, S=s=>`${s}px Allura, cursive`;
-  const NAVY='#0f2a63', NAVY2='#163a85', BONE='#fbf8f1', INK='#1d1d1f', GRAY='#6f6b64', GOLD='#f5c542', GOLD2='#e0a91f', GREEN='#2fa463';
-  const sp=px=>{try{x.letterSpacing=px+'px'}catch(e){}};
-  // medidas de las placas de números
-  const per = n===1?1 : n===2?2 : n===4?2 : 3, rows=Math.ceil(n/per);
-  const plateH = n===1?230:(n<=3?180:150), pgap=22;
-  const platesH = rows*plateH+(rows-1)*pgap;
-  // premio: se mide antes de dibujar para calcular el alto real de la boleta
-  const mc=document.createElement('canvas').getContext('2d');
-  const prem=String(r.premio||'Por definir').toUpperCase(), premMax=940-140-200;
-  let ps=54; mc.font=M(800,ps); let lines=[prem];
-  const split=z=>{mc.font=M(800,z);const o=[];let cu='';prem.split(' ').forEach(w=>{const t=cu?cu+' '+w:w;if(mc.measureText(t).width>premMax&&cu){o.push(cu);cu=w}else cu=t});if(cu)o.push(cu);return o};
-  if(mc.measureText(prem).width>premMax){ ps=50; lines=split(ps);
-    while((lines.length>2||lines.some(l=>mc.measureText(l).width>premMax))&&ps>26){ps--;lines=split(ps)} lines=lines.slice(0,2); }
-  const panH = 92 + lines.length*ps*1.1;
-  // alto total = encabezado + placas + premio + datos + talón (nada se sale del marco)
-  const W=1080, H=Math.round(930 + platesH + panH);
-  const c=document.createElement('canvas'); c.width=W*SC; c.height=H*SC; const x=c.getContext('2d'); x.scale(SC,SC); x.imageSmoothingQuality='high';
-  const fit=(t,f,s,mw,min=16)=>{let z=s;x.font=f(z);while(x.measureText(t).width>mw&&z>min){z--;x.font=f(z)}return z};
-  // fondo azul festivo con confeti
-  const bg=x.createLinearGradient(0,0,W,H); bg.addColorStop(0,NAVY2); bg.addColorStop(1,'#0a1f4a'); x.fillStyle=bg; x.fillRect(0,0,W,H);
-  const rnd=rngSemilla(r.id+ks.join('')); const conf=['#f5c542','#2fa463','#ffffff','#7fb2ff'];
-  for(let i=0;i<140;i++){const qx=rnd()*W,qy=rnd()*H; if(qy<120&&Math.abs(qx-W/2)<220){rnd();rnd();rnd();rnd();continue;} x.save();x.translate(qx,qy);x.rotate(rnd()*6);x.globalAlpha=.18+rnd()*.25;x.fillStyle=conf[Math.floor(rnd()*4)];
-    if(rnd()>.5)x.fillRect(-6,-2.5,12,5);else{x.beginPath();x.arc(0,0,3+rnd()*3,0,7);x.fill();}x.restore();}
-  // logo arriba
-  x.textAlign='left'; x.textBaseline='alphabetic'; x.font=M(800,46);
-  const la=x.measureText('Presta').width, lb=x.measureText('Ya').width, lx=W/2-(la+lb)/2;
-  x.fillStyle='#ffffff'; x.fillText('Presta',lx,78); x.fillStyle='#4fd18b'; x.fillText('Ya',lx+la,78);
-  x.textAlign='center'; x.fillStyle='rgba(255,255,255,.75)'; x.font=M(700,15); sp(5); x.fillText('SOLUCIÓN FINANCIERA',W/2+2,104); sp(0);
-  // ticket
-  const tx=70,ty=126,tw=940,tb=H-84,th=tb-ty, sy=tb-200;
-  x.save(); x.shadowColor='rgba(0,0,0,.35)'; x.shadowBlur=40; x.shadowOffsetY=16; x.fillStyle=BONE; roundRect(x,tx,ty,tw,th,26); x.fill(); x.restore();
-  // bordes festoneados (mordidas) a los lados
-  x.fillStyle='#0d2457';
-  for(let yy=ty+40; yy<tb-20; yy+=44){ if(Math.abs(yy-sy)<40) continue; x.beginPath(); x.arc(tx,yy,12,0,7); x.fill(); x.beginPath(); x.arc(tx+tw,yy,12,0,7); x.fill(); }
-  x.beginPath(); x.arc(tx,sy,30,0,7); x.fill(); x.beginPath(); x.arc(tx+tw,sy,30,0,7); x.fill();
-  // marco interior
-  x.strokeStyle='#d8cfb8'; x.lineWidth=2; roundRect(x,tx+34,ty+26,tw-68,sy-ty-52,16); x.stroke();
-  const cx=W/2, inner=tw-140;
-  // encabezado
-  x.textAlign='center'; x.fillStyle=GREEN; x.font=M(800,24); sp(8); x.fillText('★  GRAN RIFA  ★',cx+4,ty+82); sp(0);
-  // nombre de la rifa
-  const words=r.nombre.trim().split(/\s+/), w1=words[0].toUpperCase(), rest=words.slice(1).join(' ');
-  let bs=80, ss=130;
-  const meas=()=>{x.font=M(800,bs);const p=x.measureText(w1).width;x.font=S(ss);return p+(rest?10+x.measureText(rest).width:0)};
-  while(meas()>inner&&ss>bs*1.3)ss-=2; while(meas()>inner&&bs>48){bs-=2;ss=Math.min(ss,Math.round(bs*1.3))} while(meas()>inner&&ss>40)ss-=2;
-  const tt=meas(), t0=cx-tt/2, tY=ty+178; x.textAlign='left';
-  x.fillStyle=NAVY; x.font=M(800,bs); x.fillText(w1,t0,tY); const aw=x.measureText(w1).width;
-  if(rest){x.fillStyle='#5b574f'; x.font=S(ss); x.fillText(rest,t0+aw+10,tY+ss*.06);}
-  x.textAlign='center';
-  // números de la suerte
-  let y=tY+72;
-  x.fillStyle=GRAY; x.font=M(700,22); sp(5); x.fillText(n>1?'TUS NÚMEROS DE LA SUERTE':'TU NÚMERO DE LA SUERTE',cx+3,y); sp(0);
-  y+=26;
-  const areaW = n===1?520:inner;
-  for(let i=0;i<n;i++){
-    const row=Math.floor(i/per), col=i%per, inRow=Math.min(per,n-row*per);
-    const pw = n===1?520:(areaW-(per-1)*pgap)/per;
-    const rowW=inRow*pw+(inRow-1)*pgap, px=cx-rowW/2+col*(pw+pgap), py=y+row*(plateH+pgap);
-    x.save(); x.shadowColor='rgba(150,100,0,.35)'; x.shadowBlur=18; x.shadowOffsetY=8;
-    const g=x.createLinearGradient(0,py,0,py+plateH); g.addColorStop(0,'#ffd968'); g.addColorStop(1,GOLD2); x.fillStyle=g; roundRect(x,px,py,pw,plateH,24); x.fill(); x.restore();
-    x.strokeStyle='rgba(15,42,99,.35)'; x.lineWidth=3; x.setLineDash([10,8]); roundRect(x,px+12,py+12,pw-24,plateH-24,16); x.stroke(); x.setLineDash([]);
-    const z=fit(ks[i],s=>M(800,s),n===1?(r.cifras<4?170:140):Math.round(plateH*.62),pw-50,40);
-    x.fillStyle=NAVY; sp(n===1?6:2); x.fillText(ks[i],px+pw/2,py+plateH/2+z*.36); sp(0);
+/* ===== Boleta v4.1: tiquete impreso sobre papel arrugado ===== */
+const MESES_L = ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO', 'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE'];
+const MESES_C = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
+function premioPartes(p){
+  const t = String(p || 'Por definir').trim().replace(/\s+/g, ' ');
+  const m = t.match(/^\$\s?(\d[\d.,'’]*)\s*(.*)$/);
+  if (m && m[1].replace(/\D/g, '').length >= 3){
+    let rest = m[2].replace(/^(cop|pesos)\b\.?\s*/i, '').trim();
+    return { big: '$ ' + m[1].replace(/'/g, '’'), sub: rest.toUpperCase() };
   }
-  y+=platesH+32;
-  // panel de premio
-  const panW=inner, panX=cx-panW/2;
-  x.fillStyle=NAVY; roundRect(x,panX,y,panW,panH,22); x.fill();
-  // trofeo
-  const trx=panX+86, try_=y+panH/2;
-  x.fillStyle=GOLD; x.beginPath(); x.moveTo(trx-34,try_-40); x.lineTo(trx+34,try_-40); x.lineTo(trx+30,try_-6); x.quadraticCurveTo(trx,try_+22,trx-30,try_-6); x.closePath(); x.fill();
-  x.lineWidth=7; x.strokeStyle=GOLD; x.beginPath(); x.arc(trx-34,try_-24,14,Math.PI*.5,Math.PI*1.5); x.stroke(); x.beginPath(); x.arc(trx+34,try_-24,14,-Math.PI*.5,Math.PI*.5); x.stroke();
-  x.fillRect(trx-6,try_+8,12,20); x.fillRect(trx-24,try_+28,48,10);
-  x.textAlign='left'; x.fillStyle=GOLD; x.font=M(800,22); sp(5); x.fillText('PREMIO',panX+160,y+52); sp(0);
-  x.fillStyle='#ffffff'; x.font=M(800,ps); lines.forEach((l,i)=>x.fillText(l,panX+160,y+52+ps*1.1*(i+1)));
-  y+=panH+26;
-  // fila de datos
-  x.textAlign='center';
-  const fecha = r.fecha?(()=>{const d=new Date(r.fecha+'T12:00:00');return String(d.getDate()).padStart(2,'0')+' '+['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'][d.getMonth()]+' '+d.getFullYear()})():'POR DEFINIR';
-  const cols=[['SORTEO',fecha],['JUEGA CON',(r.loteria||'Por definir').toUpperCase()],['VALOR',r.precio?'$'+Number(r.precio).toLocaleString('es-CO'):'GRATIS']];
-  const cw=inner/3;
-  x.fillStyle='#e3dccb'; x.fillRect(panX,y,inner,2); x.fillRect(panX,y+122,inner,2);
-  cols.forEach(([l,val],i)=>{ const ccx=panX+cw*i+cw/2;
-    if(i) { x.fillStyle='#e3dccb'; x.fillRect(panX+cw*i,y+22,2,80); }
-    x.fillStyle=GRAY; x.font=M(700,20); sp(4); x.fillText(l,ccx+2,y+48); sp(0);
-    x.fillStyle=NAVY; fit(val,s=>M(800,s),36,cw-30,18); x.fillText(val,ccx,y+96); });
-  // perforación
-  x.strokeStyle='#bfb6a2'; x.lineWidth=4; x.setLineDash([2,14]); x.lineCap='round'; x.beginPath(); x.moveTo(tx+44,sy); x.lineTo(tx+tw-44,sy); x.stroke(); x.setLineDash([]); x.lineCap='butt';
-  // talón
-  const sx0=tx+70;
-  x.textAlign='left'; x.fillStyle=GRAY; x.font=M(700,20); sp(4); x.fillText('CLIENTE',sx0,sy+62); sp(0);
-  x.fillStyle=INK; fit(v.n,s=>M(800,s),40,440,20); x.fillText(v.n,sx0,sy+112);
-  x.fillStyle=GRAY; x.font=M(600,28); x.fillText(v.t,sx0,sy+156);
-  const pag=v.e==='p', chip=pag?'PAGADO':v.e==='x'?'PAGO PARCIAL':'APARTADO';
-  x.font=M(800,24); sp(3); const chw=x.measureText(chip).width+52; sp(0);
-  const chx=tx+tw-70-chw; x.fillStyle=pag?'#dcf3e5':'#fff0d4'; roundRect(x,chx,sy+40,chw,50,25); x.fill();
-  x.fillStyle=pag?'#11804a':'#a8660a'; x.textAlign='center'; x.font=M(800,24); sp(3); x.fillText(chip,chx+chw/2+1.5,sy+74); sp(0);
-  x.textAlign='right'; x.fillStyle=NAVY; const bl=n>2?n+' BOLETAS':(n>1?'BOLETAS ':'BOLETA ')+'Nº '+ks.join(' · '); fit(bl,s=>M(800,s),30,330,16); x.fillText(bl,tx+tw-70,sy+140);
-  x.fillStyle=GRAY; x.font=M(600,18); sp(2); x.fillText('CÓDIGO '+(v0.cod||'—'),tx+tw-70,sy+170); sp(0);
-  // pie
-  x.textAlign='center'; x.fillStyle=GOLD; x.font=S(66); x.fillText('¡Buena suerte!',cx,H-26);
+  return { big: t.toUpperCase(), sub: '', texto: true };
+}
+const celFmt = t => { const d = String(t || '').replace(/\D/g, ''); return d.length === 10 ? d.slice(0, 3) + ' ' + d.slice(3, 6) + ' ' + d.slice(6) : (t || ''); };
+const lotNombre = l => String(l || '').trim().replace(/^loter[ií]a\s+(del?\s+)?/i, '').toUpperCase();
+const LOT_DEL = ['QUINDÍO', 'QUINDIO', 'TOLIMA', 'CAUCA', 'HUILA', 'VALLE', 'META', 'CESAR'];
+
+function texturaPapel(x, W, H, rnd){
+  const base = x.createLinearGradient(0, 0, W * .35, H); base.addColorStop(0, '#fbfbfa'); base.addColorStop(.55, '#f6f6f5'); base.addColorStop(1, '#e7e7e6');
+  x.fillStyle = base; x.fillRect(0, 0, W, H);
+  // manchas suaves de luz y sombra
+  for (let i = 0; i < 12; i++){
+    const cx = rnd() * W, cy = rnd() * H, rr = 220 + rnd() * 420, claro = rnd() > .4;
+    const g = x.createRadialGradient(cx, cy, 0, cx, cy, rr);
+    g.addColorStop(0, claro ? 'rgba(255,255,255,.5)' : 'rgba(0,0,0,.02)'); g.addColorStop(1, claro ? 'rgba(255,255,255,0)' : 'rgba(0,0,0,0)');
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+  }
+  // pliegues grandes (facetas del papel arrugado)
+  const L = Math.hypot(W, H) * 1.2, pliegues = [];
+  for (let i = 0; i < 9; i++){
+    const px = rnd() * W, py = rnd() * H, ang = (rnd() - .5) * Math.PI * (rnd() > .5 ? .35 : 1.2);
+    const d = 90 + rnd() * 220, a = .012 + rnd() * .022;
+    pliegues.push([px, py, ang]);
+    x.save(); x.translate(px, py); x.rotate(ang);
+    const g = x.createLinearGradient(0, 0, 0, d); g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = g; x.fillRect(-L, 0, 2 * L, d);
+    const h = x.createLinearGradient(0, 0, 0, -40); h.addColorStop(0, 'rgba(255,255,255,.28)'); h.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = h; x.fillRect(-L, -40, 2 * L, 40);
+    x.restore();
+  }
+  // arrugas pequeñas
+  for (let i = 0; i < 45; i++){
+    let px = rnd() * W, py = rnd() * H, ang = rnd() * Math.PI * 2; const len = 40 + rnd() * 220, seg = 7;
+    const pts = [[px, py]];
+    for (let s = 0; s < seg; s++){ ang += (rnd() - .5) * .7; px += Math.cos(ang) * len / seg; py += Math.sin(ang) * len / seg; pts.push([px, py]); }
+    const linea = (dx, dy, col, w) => { x.beginPath(); pts.forEach(([a, b], j) => j ? x.lineTo(a + dx, b + dy) : x.moveTo(a + dx, b + dy)); x.strokeStyle = col; x.lineWidth = w; x.stroke(); };
+    x.lineCap = 'round'; x.lineJoin = 'round';
+    linea(0, 1.5, `rgba(0,0,0,${.012 + rnd() * .025})`, 3); linea(0, -1, `rgba(255,255,255,${.25 + rnd() * .3})`, 2);
+  }
+  // grano del papel
+  for (let i = 0; i < 9000; i++){ x.fillStyle = rnd() > .5 ? 'rgba(255,255,255,.3)' : 'rgba(0,0,0,.022)'; x.fillRect(rnd() * W, rnd() * H, 1.3, 1.3); }
+  // bordes un poco más oscuros
+  const v = x.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .45, W / 2, H / 2, Math.max(W, H) * .78);
+  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.05)'); x.fillStyle = v; x.fillRect(0, 0, W, H);
+  return pliegues;
+}
+
+async function dibujarBoleta(r, keys){
+  const ks = [].concat(keys).sort(), n = ks.length, v0 = r.nums[ks[0]];
+  try{ await Promise.all(['500 40px "IBM Plex Mono"', '600 40px "IBM Plex Mono"', '700 40px "IBM Plex Mono"', '700 40px "Source Serif 4"', '800 40px "Source Serif 4"'].map(f => document.fonts.load(f))); }catch(e){}
+  const MONO = (w, s) => `${w} ${s}px "IBM Plex Mono", "Courier New", monospace`, SERIF = (w, s) => `${w} ${s}px "Source Serif 4", Georgia, "Times New Roman", serif`;
+  const CX = 0.86;                    // letra monoespaciada condensada como en una impresora térmica
+  const INK = 'rgba(16,16,16,.93)', W = 960, M = 50, ancho = W - 2 * M, cx = W / 2, SC = 1.6;
+  const mc = document.createElement('canvas').getContext('2d');
+  const TRK = -0.045;                 // letras más juntas, como en la impresión térmica
+  const setF = (ctx, font, mono) => { ctx.font = font; try{ ctx.letterSpacing = mono ? (TRK * parseFloat(font.match(/(\d+(?:\.\d+)?)px/)[1])).toFixed(2) + 'px' : '0px'; }catch(e){} };
+  const anchoMono = (t, f) => { setF(mc, f, 1); return mc.measureText(t).width * CX; };
+  const ajusta = (t, fn, s, mw, min) => { let z = s; while (z > min){ const ser = fn === SERIF_B || fn === SERIF_X; setF(mc, fn(z), !ser); const w = ser ? mc.measureText(t).width : mc.measureText(t).width * CX; if (w <= mw) break; z -= 1; } return z; };
+  const SERIF_B = s => SERIF(700, s), SERIF_X = s => SERIF(800, s);
+  const envolver = (txt, font, mw, mono = true) => { setF(mc, font, mono); const out = []; let cur = '';
+    String(txt).split(' ').forEach(w => { const t = cur ? cur + ' ' + w : w; const ww = mc.measureText(t).width * (mono ? CX : 1); if (ww > mw && cur){ out.push(cur); cur = w; } else cur = t; });
+    if (cur) out.push(cur); return out; };
+  const balanceado = (txt, font, mw) => { const g = envolver(txt, font, mw); if (g.length < 2) return g;
+    setF(mc, font, 1); const tot = mc.measureText(txt).width * CX; let w = tot / g.length;
+    for (let k = 0; k < 40; k++){ const t = envolver(txt, font, w); if (t.length <= g.length) return t; w += mw * .02; } return g; };
+
+  // ---------- datos ----------
+  const pagN = ks.filter(k => r.nums[k].e === 'p').length;
+  const titulo = String(r.nombre || 'Rifa').toUpperCase();
+  const pr = premioPartes(r.premio);
+  const emit = new Date(v0.fp || v0.f || Date.now());
+  const fEmit = String(emit.getDate()).padStart(2, '0') + ' ' + MESES_C[emit.getMonth()] + ' ' + emit.getFullYear();
+  let fSorteo = 'POR DEFINIR', fLegal = '';
+  if (r.fecha){ const d = new Date(r.fecha + 'T12:00:00'); fSorteo = `${String(d.getDate()).padStart(2, '0')} DE ${MESES_L[d.getMonth()]}, ${d.getFullYear()}`; fLegal = `${String(d.getDate()).padStart(2, '0')} DE ${MESES_L[d.getMonth()]} DE ${d.getFullYear()}`; }
+  const lot = lotNombre(r.loteria);
+  const campos = [['NOMBRE', String(v0.n).toUpperCase()], ['CELULAR', celFmt(v0.t)], ['FECHA', fEmit], ['VALOR', r.precio ? money(r.precio * n) : 'GRATIS'],
+    ['SORTEO', fSorteo], ['LOTERÍA', lot ? `${lot} (ÚLTIMAS ${r.cifras} CIFRAS)` : 'POR DEFINIR']];
+  if (pagN < n) campos.push(['ESTADO', pagN === 0 ? 'APARTADO (PENDIENTE DE PAGO)' : 'PAGO PARCIAL']);
+  const extras = r.desc ? String(r.desc).toUpperCase().split(/\n+/).filter(Boolean) : [];
+  const legal = `VÁLIDA ÚNICAMENTE CON EL RESULTADO OFICIAL DEL SORTEO${lot ? ' DE LA LOTERÍA ' + (LOT_DEL.includes(lot) ? 'DEL ' : 'DE ') + lot : ''}${fLegal ? ' DEL ' + fLegal : ''}.`;
+  const pie = 'PRESTAYA' + (CFG.ciudad ? ' · ' + String(CFG.ciudad).toUpperCase() : '');
+
+  // ---------- diseño (se mide antes de dibujar) ----------
+  const ops = []; let y = 0;
+  const T = (txt, font, yy, opt = {}) => ops.push({ t: 'txt', txt, font, y: yy, ...opt });
+  const dash = yy => ops.push({ t: 'dash', y: yy });
+  // título
+  const tz = ajusta(titulo, s => MONO(700, s), 98, ancho, 40);
+  const tl = envolver(titulo, MONO(700, tz), ancho);
+  y = 62; tl.slice(0, 2).forEach(l => { y += tz * 1.1; T(l, MONO(700, tz), y, { mono: 1 }); });
+  y += 110; dash(y);
+  // número(s)
+  y += 100; T(n > 1 ? 'SUS NÚMEROS' : 'SU NÚMERO', SERIF(700, 52), y, {});
+  const filas = []; for (let i = 0; i < n; i += 3) filas.push(ks.slice(i, i + 3).join(' · '));
+  const nz = Math.min(...filas.map(f => ajusta(f, SERIF_X, n === 1 ? 168 : 124, ancho, 60)));
+  filas.forEach(f => { y += nz * 0.92; T(f, SERIF(800, nz), y); });
+  // premio
+  y += 128; T('PREMIO:', MONO(700, 92), y, { mono: 1 });
+  if (pr.texto){
+    let pz = 100, L2 = envolver(pr.big, SERIF(800, pz), ancho, false);
+    while ((L2.length > 2) && pz > 50){ pz -= 2; L2 = envolver(pr.big, SERIF(800, pz), ancho, false); }
+    L2.slice(0, 2).forEach(l => { y += pz * 1.02; T(l, SERIF(800, pz), y); });
+  } else {
+    const bz = ajusta(pr.big, SERIF_X, 116, ancho, 60);
+    y += bz * 0.98; T(pr.big, SERIF(800, bz), y);
+    if (pr.sub){ balanceado(pr.sub, MONO(500, 48), ancho * .9).slice(0, 3).forEach((l, i) => { y += i ? 52 : 62; T(l, MONO(500, 48), y, { mono: 1 }); }); }
+  }
+  y += 58; dash(y);
+  // campos
+  y += 16;
+  campos.forEach(([k, val]) => {
+    const txt = `${k}: ${val}`;
+    envolver(txt, MONO(500, 49), ancho).forEach(l => { y += 54; T(l, MONO(500, 49), y, { mono: 1, left: 1 }); });
+  });
+  extras.forEach(e => envolver(e, MONO(500, 49), ancho).forEach(l => { y += 54; T(l, MONO(500, 49), y, { mono: 1, left: 1 }); }));
+  y += 46; dash(y);
+  // aviso legal
+  y += 10;
+  balanceado(legal, MONO(500, 46), ancho * .98).concat(['APLICAN CONDICIONES.']).forEach(l => { y += 52; T(l, MONO(500, 46), y, { mono: 1 }); });
+  // pie y código de barras
+  y += 82; T(pie, MONO(700, 54), y, { mono: 1 });
+  y += 44; const bcY = y, bcH = 98; y += bcH + 46;
+  const H = Math.round(y);
+
+  // ---------- dibujo ----------
+  const c = document.createElement('canvas'); c.width = Math.round(W * SC); c.height = Math.round(H * SC);
+  const x = c.getContext('2d'); x.scale(SC, SC);
+  const rnd = rngSemilla(r.id + ks.join(''));
+  const pliegues = texturaPapel(x, W, H, rnd);
+  x.fillStyle = INK; x.strokeStyle = INK; x.textBaseline = 'alphabetic';
+  ops.forEach(o => {
+    if (o.t === 'dash'){ x.fillStyle = INK; for (let px = 30; px < W - 30; px += 21) x.fillRect(px, o.y, 13, 3); return; }
+    setF(x, o.font, o.mono); x.fillStyle = INK;
+    if (o.mono){
+      x.save(); x.scale(CX, 1); x.textAlign = o.left ? 'left' : 'center';
+      x.fillText(o.txt, (o.left ? M : cx) / CX, o.y); x.restore();
+    } else { x.textAlign = 'center'; x.fillText(o.txt, cx, o.y); }
+  });
+  // código de barras
+  const br = rngSemilla((v0.cod || '') + ks.join(''));
+  let bx = W * .25; const bx2 = W * .7;
+  while (bx < bx2){ const bw = 2 + Math.floor(br() * 6); if (bx + bw > bx2) break; x.fillRect(bx, bcY, bw, bcH); bx += bw + 2 + Math.floor(br() * 5); }
+  // los pliegues pasan también por encima de la tinta (aspecto de papel real)
+  const L = Math.hypot(W, H) * 1.2;
+  pliegues.forEach(([px, py, ang]) => {
+    x.save(); x.translate(px, py); x.rotate(ang);
+    const h = x.createLinearGradient(0, -1, 0, -14); h.addColorStop(0, 'rgba(255,255,255,.12)'); h.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = h; x.fillRect(-L, -14, 2 * L, 13);
+    x.fillStyle = 'rgba(0,0,0,.018)'; x.fillRect(-L, 0, 2 * L, 1.2);
+    x.restore();
+  });
   return c;
 }
 
@@ -1318,6 +1373,7 @@ function modalAjustes(){
     <h2>⚙️ Ajustes</h2>
     <div class="field"><label>Mi WhatsApp (donde llegan las reservas)</label><input id="cWA" inputmode="tel" value="${esc(CFG.wa)}"></div>
     <p class="muted" style="font-size:11px;margin:-6px 0 14px">Con código de país, sin + ni espacios. Ej: 573162685282</p>
+    <div class="field"><label for="cCiudad">Ciudad (aparece al pie de la boleta)</label><input id="cCiudad" maxlength="30" placeholder="Ej: Zarzal" value="${esc(CFG.ciudad || '')}"></div>
     <div class="field"><label for="cFB">Conexión en vivo (Firebase) · opcional</label><input id="cFB" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://tu-proyecto-default-rtdb.firebaseio.com" value="${esc(CFG.fb || '')}"></div>
     <p class="muted" style="font-size:11px;margin:-6px 0 8px">Bloquea los números al instante para todos los clientes y te trae las reservas solas.</p>
     <details style="margin-bottom:14px;font-size:13px"><summary style="font-weight:700;color:var(--navy3);cursor:pointer">¿Cómo la activo? (gratis, 5 minutos)</summary>
@@ -1341,7 +1397,7 @@ function guardarAjustes(){
   if (w.length < 10) return toast('Número no válido');
   const fb = $('#cFB').value.trim().replace(/\/+$/, '');
   if (fb && !/^https:\/\/[\w.-]+\.(firebaseio\.com|firebasedatabase\.app)$/.test(fb)) return toast('La dirección de Firebase no es válida');
-  CFG.wa = waNum(w); CFG.fb = fb; saveCfg(); closeModal(); toast('Ajustes guardados ✅');
+  CFG.wa = waNum(w); CFG.fb = fb; CFG.ciudad = $('#cCiudad').value.trim(); saveCfg(); closeModal(); toast('Ajustes guardados ✅');
   if (fb) syncTodas();
 }
 async function probarFB(){

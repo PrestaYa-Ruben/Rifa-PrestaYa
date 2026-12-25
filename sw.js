@@ -1,8 +1,13 @@
 /* Rifas PrestaYa · service worker v3.6
    Abre al instante desde el celular (caché primero) y se actualiza en segundo plano. */
-const CACHE = 'rifas-py-v4.0';
+const CACHE = 'rifas-py-v4.2';
 const ASSETS = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png',
   './fonts/allura-latin-400-normal.woff2',
+  './fonts/ibm-plex-mono-latin-500-normal.woff2',
+  './fonts/ibm-plex-mono-latin-600-normal.woff2',
+  './fonts/ibm-plex-mono-latin-700-normal.woff2',
+  './fonts/source-serif-4-latin-700-normal.woff2',
+  './fonts/source-serif-4-latin-800-normal.woff2',
   './fonts/inter-latin-400-normal.woff2',
   './fonts/inter-latin-500-normal.woff2',
   './fonts/inter-latin-600-normal.woff2',
