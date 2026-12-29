@@ -8423,11 +8423,11 @@ html body :is(#screen-detalle-cliente,#diseno-tarjeta-opciones,#sim-tarjeta-host
 html body :is(#screen-detalle-cliente,#diseno-tarjeta-opciones,#sim-tarjeta-host,body) .card.loan-card-full.ltd-claro .lpp-abonado{ color:#2D6A4F !important; }
 html body :is(#screen-detalle-cliente,#diseno-tarjeta-opciones,#sim-tarjeta-host,body) .card.loan-card-full.ltd-claro .lpp-saldo.lpp-saldo-cero{ color:#2D6A4F !important; }
 html body :is(#screen-detalle-cliente,#diseno-tarjeta-opciones,#sim-tarjeta-host,body) .card.loan-card-full.ltd-claro .loan-progress-track{ display:flex !important; gap:6px; height:auto !important; padding:0 !important; margin:0 0 12px !important; background:none !important; border:0 !important; box-shadow:none !important; }
-html body :is(#screen-detalle-cliente,#diseno-tarjeta-opciones,#sim-tarjeta-host,body) .card.loan-card-full.ltd-claro .loan-progress-trozo{ flex:1; min-width:0; height:17px !important; border-radius:4px !important; background:#EBC984 !important; border:0 !important; box-shadow:none !important; font:600 9px/1 Inter,system-ui,sans-serif !important; color:#7A5B16 !important; display:flex !important; align-items:center; justify-content:center; padding:0 !important; text-align:center; }
+html body :is(#screen-detalle-cliente,#diseno-tarjeta-opciones,#sim-tarjeta-host,body) .card.loan-card-full.ltd-claro .loan-progress-trozo{ flex:1; min-width:0; height:17px !important; border-radius:4px !important; background:#F3E2BC !important; border:0 !important; box-shadow:none !important; font:600 9px/1 Inter,system-ui,sans-serif !important; color:#7A5B16 !important; display:flex !important; align-items:center; justify-content:center; padding:0 !important; text-align:center; }
 html body :is(#screen-detalle-cliente,#diseno-tarjeta-opciones,#sim-tarjeta-host,body) .card.loan-card-full.ltd-claro .loan-progress-trozo.pagado, html body :is(#screen-detalle-cliente,#diseno-tarjeta-opciones,#sim-tarjeta-host,body) .card.loan-card-full.ltd-claro .loan-progress-trozo.vencido{ color:#fff !important; }
 html body :is(#screen-detalle-cliente,#diseno-tarjeta-opciones,#sim-tarjeta-host,body) .card.loan-card-full.ltd-claro .loan-progress-trozo.pagado{ background:#2D6A4F !important; }
 html body :is(#screen-detalle-cliente,#diseno-tarjeta-opciones,#sim-tarjeta-host,body) .card.loan-card-full.ltd-claro .loan-progress-trozo.vencido{ background:#E0675F !important; }
-html body :is(#screen-detalle-cliente,#diseno-tarjeta-opciones,#sim-tarjeta-host,body) .card.loan-card-full.ltd-claro .loan-progress-trozo.parcial:not(.pagado){ background:linear-gradient(90deg,#2D6A4F var(--pp),#EBC984 var(--pp)) !important; }
+html body :is(#screen-detalle-cliente,#diseno-tarjeta-opciones,#sim-tarjeta-host,body) .card.loan-card-full.ltd-claro .loan-progress-trozo.parcial:not(.pagado){ background:linear-gradient(90deg,#2D6A4F var(--pp),#F3E2BC var(--pp)) !important; }
 html body :is(#screen-detalle-cliente,#diseno-tarjeta-opciones,#sim-tarjeta-host,body) .card.loan-card-full.ltd-claro .loan-progress-trozo[data-capital]{ background:#3B6FD6 !important; }
 html body :is(#screen-detalle-cliente,#diseno-tarjeta-opciones,#sim-tarjeta-host,body) .card.loan-card-full.ltd-claro .loan-progress-fill{ display:none !important; }
 html body :is(#screen-detalle-cliente,#diseno-tarjeta-opciones,#sim-tarjeta-host,body) .card.loan-card-full.ltd-claro .loan-note{ margin:0 !important; background:#F3F5F4 !important; border:1.5px dashed #C9D0CD !important; border-radius:10px !important; padding:6px 12px !important; min-height:0 !important; display:flex; align-items:center; justify-content:space-between; gap:8px; box-shadow:none !important; position:relative; }
@@ -37221,7 +37221,7 @@ if ("serviceWorker" in navigator) {
     L.push("Instalada (pantalla de inicio): " + (navigator.standalone || window.matchMedia && matchMedia("(display-mode: standalone)").matches ? "sí" : "no"));
     L.push("Trabajador offline: " + (navigator.serviceWorker && navigator.serviceWorker.controller ? "activo" : "no activo"));
     L.push(window.__espejoInfo || "Copia interna: no disponible");
-    L.push("Versión: " + ((document.querySelector('meta[name="app-version"]') || {}).content || "v1531"));
+    L.push("Versión: " + ((document.querySelector('meta[name="app-version"]') || {}).content || "v1532"));
     pintar(L.join("\n"));
   }
   it.addEventListener("click", correr);
