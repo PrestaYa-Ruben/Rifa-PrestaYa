@@ -437,7 +437,7 @@ html,body{overscroll-behavior:none;overscroll-behavior-y:none}
 /* =========================================================
    RIFAS PRESTAYA  ·  v1.0
    ========================================================= */
-const VERSION = 'v5.5';
+const VERSION = 'v5.6';
 const DEFAULT_WA = '573162685282';
 const KEY = 'rifasPY_data_v1';
 const KEY_CFG = 'rifasPY_cfg_v1';
@@ -1277,7 +1277,7 @@ async function dibujarBoleta(r, keys){
     ['SORTEO', fSorteo], ['LOTERÍA', lot ? `${lot} (ÚLTIMAS ${r.cifras} CIFRAS)` : 'POR DEFINIR']];
   if (pagN < n) campos.push(['ESTADO', pagN === 0 ? 'APARTADO (PENDIENTE DE PAGO)' : 'PAGO PARCIAL']);
   const extras = r.desc ? String(r.desc).toUpperCase().split(/\n+/).filter(Boolean) : [];
-  const legal = 'RECUERDE: AL REALIZAR SUS PAGOS A TIEMPO O POR ANTICIPADO, RECIBE AUTOMÁTICAMENTE UNA BOLETA DE GRATIS ACUMULABLE.';
+  const legal = 'RECUERDE: AL REALIZAR SUS PAGOS A TIEMPO O POR ANTICIPADO, RECIBE AUTOMÁTICAMENTE UNA BOLETA GRATIS ACUMULABLE.';
   const pie = 'PRESTAYA' + (CFG.ciudad ? ' · ' + String(CFG.ciudad).toUpperCase() : '');
 
   // ---------- diseño (se mide antes de dibujar) ----------
