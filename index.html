@@ -6,7 +6,10 @@
 <meta name="theme-color" content="#0b1f4b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Rifas PrestaYa</title>
+<meta name="apple-mobile-web-app-title" content="Rifas PrestaYa">
+<meta property="og:title" content="Rifa Gratuita PrestaYa">
+<meta property="og:site_name" content="PrestaYa">
+<title>Rifa Gratuita PrestaYa</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -434,7 +437,7 @@ html,body{overscroll-behavior:none;overscroll-behavior-y:none}
 /* =========================================================
    RIFAS PRESTAYA  ·  v1.0
    ========================================================= */
-const VERSION = 'v5.4';
+const VERSION = 'v5.5';
 const DEFAULT_WA = '573162685282';
 const KEY = 'rifasPY_data_v1';
 const KEY_CFG = 'rifasPY_cfg_v1';
@@ -1274,7 +1277,7 @@ async function dibujarBoleta(r, keys){
     ['SORTEO', fSorteo], ['LOTERÍA', lot ? `${lot} (ÚLTIMAS ${r.cifras} CIFRAS)` : 'POR DEFINIR']];
   if (pagN < n) campos.push(['ESTADO', pagN === 0 ? 'APARTADO (PENDIENTE DE PAGO)' : 'PAGO PARCIAL']);
   const extras = r.desc ? String(r.desc).toUpperCase().split(/\n+/).filter(Boolean) : [];
-  const legal = `VÁLIDA ÚNICAMENTE CON EL RESULTADO OFICIAL DEL SORTEO${lot ? ' DE LA LOTERÍA ' + (LOT_DEL.includes(lot) ? 'DEL ' : 'DE ') + lot : ''}${fLegal ? ' DEL ' + fLegal : ''}.`;
+  const legal = 'RECUERDE: AL REALIZAR SUS PAGOS A TIEMPO O POR ANTICIPADO, RECIBE AUTOMÁTICAMENTE UNA BOLETA DE GRATIS ACUMULABLE.';
   const pie = 'PRESTAYA' + (CFG.ciudad ? ' · ' + String(CFG.ciudad).toUpperCase() : '');
 
   // ---------- diseño (se mide antes de dibujar) ----------
@@ -1315,7 +1318,7 @@ async function dibujarBoleta(r, keys){
   y += 28; dash(y);
   // aviso legal: mismo aire que entre el número y PREMIO
   y += 43;
-  balanceado(legal, MONO(500, 39), ancho * .98).concat(['APLICAN CONDICIONES.']).forEach(l => { y += 40; T(l, MONO(500, 39), y, { mono: 1, suave: 1 }); });
+  balanceado(legal, MONO(500, 39), ancho * .98).forEach(l => { y += 40; T(l, MONO(500, 39), y, { mono: 1, suave: 1 }); });
   // pie y código de barras
   y += 54; T(pie, MONO(700, 44), y, { mono: 1 });
   y += 24; const bcY = y, bcH = 66; y += bcH + 26;
@@ -1493,7 +1496,7 @@ function initCliente(raw, opp, tok){
   if (C.x && !PREVIEW){ el.innerHTML = `<div class="wrap"><div class="card empty" style="margin-top:40px"><div class="big">🏁</div><h2>Esta rifa ya finalizó</h2><p class="muted" style="margin-top:8px"><b>${esc(C.n || '')}</b> ya se jugó. Pide a PrestaYa el enlace de la rifa nueva para participar.</p></div></div>`; return; }
   C.size = Math.pow(10, C.c); C.taken = C.s != null ? sparseDecode(C.s) : bitsetDecode(C.b, C.size); C.soloLibres = false;
   if (!PREVIEW){ const mm = minesGet(), mk = mineKey(); Object.keys(mm).forEach(key => { if ((key === C.i || key.startsWith(C.i + ':')) && key !== mk) mm[key].forEach(k => C.taken.add(+k)); }); }
-  document.title = C.n + ' · Rifas PrestaYa';
+  document.title = 'Rifa Gratuita PrestaYa';
   renderCliente();
   clearInterval(C_TIMER);
   if (C.u && !PREVIEW){ syncCliente(); C_TIMER = setInterval(() => { if (!document.hidden) syncCliente(); }, 8000); }
@@ -1540,7 +1543,6 @@ function renderCliente(){
     ${PREVIEW ? `<div style="position:sticky;top:0;z-index:60;background:#ffc83d;color:#0b1f4b;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700;font-size:13px">👁️ Vista previa del cliente<button class="btn navy sm" onclick="salirPreview()">← Volver al panel</button></div>` : ''}
     <section class="hero">
       <div class="logo">Presta<b>Ya</b></div>
-      <div style="font-size:12px;letter-spacing:3px;color:var(--gold);font-weight:700;position:relative;z-index:1">R I F A S</div>
       <h1>${esc(C.n)}</h1>
       ${C.p ? `<div class="prize">🏆 ${esc(C.p)}</div>` : ''}
     </section>
